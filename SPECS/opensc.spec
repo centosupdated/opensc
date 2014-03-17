@@ -1,6 +1,6 @@
 Name:           opensc
 Version:        0.13.0
-Release:        4%{?dist}
+Release:        9%{?dist}
 Summary:        Smart card library and applications
 
 Group:          System Environment/Libraries
@@ -11,6 +11,7 @@ Source1:        opensc.module
 
 # Upstream patch for fixing pkcs15 cert length calculation
 Patch0:         0001-pkcs15-regression-in-e35febe-compute-cert-length.patch
+Patch1:	        0001-When-setting-pointers-to-a-template-ensure-they-do-n.patch
 
 BuildRequires:  pcsc-lite-devel
 BuildRequires:  readline-devel
@@ -34,7 +35,9 @@ every software/card that does so, too.
 %prep
 %setup -q
 %patch0 -p1 -b .cert_length
+%patch1 -p1 -b .scope_fix
 
+sed -i -e 's/opensc.conf/opensc-%{_arch}.conf/g' src/libopensc/Makefile.in
 sed -i -e 's|"/lib /usr/lib\b|"/%{_lib} %{_libdir}|' configure # lib64 rpaths
 cp -p src/pkcs15init/README ./README.pkcs15init
 cp -p src/scconf/README.scconf .
@@ -52,10 +55,11 @@ make %{?_smp_mflags} V=1
 
 %install
 make install DESTDIR=$RPM_BUILD_ROOT
-install -Dpm 644 etc/opensc.conf $RPM_BUILD_ROOT%{_sysconfdir}/opensc.conf
-install -Dpm 644 %{SOURCE1} $RPM_BUILD_ROOT%{_datadir}/share/p11-kit/opensc.module
+rm -f $RPM_BUILD_ROOT%{_sysconfdir}/opensc.conf
+install -Dpm 644 etc/opensc.conf $RPM_BUILD_ROOT%{_sysconfdir}/opensc-%{_arch}.conf
+install -Dpm 644 %{SOURCE1} $RPM_BUILD_ROOT%{_datadir}/p11-kit/opensc.module
 # use NEWS file timestamp as reference for configuration file
-touch -r NEWS $RPM_BUILD_ROOT%{_sysconfdir}/opensc.conf
+touch -r NEWS $RPM_BUILD_ROOT%{_sysconfdir}/opensc-%{_arch}.conf
 
 find $RPM_BUILD_ROOT%{_libdir} -type f -name "*.la" | xargs rm
 
@@ -75,8 +79,8 @@ rm -f $RPM_BUILD_ROOT%{_libdir}/libopensc.so
 %files
 %defattr(-,root,root,-)
 %doc COPYING NEWS README*
-%config(noreplace) %{_sysconfdir}/opensc.conf
-%{_datadir}/share/p11-kit/opensc.module
+%config(noreplace) %{_sysconfdir}/opensc-%{_arch}.conf
+%{_datadir}/p11-kit/opensc.module
 %{_bindir}/cardos-tool
 %{_bindir}/cryptoflex-tool
 %{_bindir}/eidenv
@@ -118,6 +122,21 @@ rm -f $RPM_BUILD_ROOT%{_libdir}/libopensc.so
 
 
 %changelog
+* Fri Mar 14 2014 Nikos Mavrogiannopoulos <nmav@redhat.com> 0.13.0-9
+- Configuration file includes arch to allow it operate under multilib
+
+* Mon Mar 10 2014 Nikos Mavrogiannopoulos <nmav@redhat.com> 0.13.0-8
+- Ensure that variables are in scope when used (#1062307)
+
+* Tue Feb 25 2014 Nikos Mavrogiannopoulos <nmav@redhat.com> 0.13.0-7
+- Corrected path of opensc.module (#1060034)
+
+* Fri Jan 24 2014 Daniel Mach <dmach@redhat.com> - 0.13.0-6
+- Mass rebuild 2014-01-24
+
+* Fri Dec 27 2013 Daniel Mach <dmach@redhat.com> - 0.13.0-5
+- Mass rebuild 2013-12-27
+
 * Fri Mar 08 2013 Stef Walter <stefw@redhat.com> - 0.13.0-4
 - Use the standard name format for p11-kit module configs
 - Put the p11-kit module config is the system location
