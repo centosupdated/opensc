@@ -3,7 +3,7 @@
 
 Name:           opensc
 Version:        0.16.0
-Release:        8.20170227git%{shortcommit0}%{?dist}
+Release:        10.20170227git%{shortcommit0}%{?dist}
 Summary:        Smart card library and applications
 
 Group:          System Environment/Libraries
@@ -27,6 +27,14 @@ Patch6:		opensc-0.16.0-cac-alt.patch
 Patch7:		opensc-0.16.0-coolkey-labels.patch
 # Properly parse multi-byte length (#1473418)
 Patch8:		opensc-0.16.0-simpletlv.patch
+# Disable pinpad by default (#1547117, #1547744)
+Patch9:		opensc-0.16.0-pinpad.patch
+# https://github.com/OpenSC/OpenSC/commit/74885fb
+Patch10:	opensc-0.16.0-hexadecimal-mechanism.patch
+# https://github.com/OpenSC/OpenSC/commit/ea4baf5
+Patch11:	opensc-0.16.0-ecdsa-ec-point.patch
+# https://github.com/OpenSC/OpenSC/commit/60dbebf
+Patch12:	opensc-0.16.0-cardos5.patch
 
 BuildRequires:  pcsc-lite-devel
 BuildRequires:  readline-devel
@@ -60,6 +68,10 @@ every software/card that does so, too.
 %patch6 -p1 -b .cac-alt
 %patch7 -p1 -b .coolkey-labels
 %patch8 -p1 -b .simpletlv
+%patch9 -p1 -b .pinpad
+%patch10 -p1 -b .hex-mech
+%patch11 -p1 -b .ec-point
+%patch12 -p1 -b .cardos5
 
 cp -p src/pkcs15init/README ./README.pkcs15init
 cp -p src/scconf/README.scconf .
@@ -166,6 +178,14 @@ rm -rf %{buildroot}%{_sysconfdir}/bash_completion.d/
 
 
 %changelog
+* Tue Jul 03 2018 Jakub Jelen <jjelen@redhat.com> - 0.16.0-10.20170227git
+- Improve support for ECC-enabled CardOS 5.3 card (#1562277)
+
+* Tue Jun 19 2018 Jakub Jelen <jjelen@redhat.com> - 0.16.0-9.20170227git
+- make ECPoint behavior standards compliant by default (#1562572)
+- allow mechanism to be specified in hexadecimal (#1562572)
+- Disable pinpad by default (#1547117, #1547744)
+
 * Wed Jan 03 2018 Jakub Jelen <jjelen@redhat.com> - 0.16.0-8.20170227git
 - Copy labels from certificate (#1448555)
 - Avoid infinite loop in CAC driver when reading non-CAC cards (#1473335)
