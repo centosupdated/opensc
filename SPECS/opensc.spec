@@ -2,8 +2,8 @@
 %define nssdb %{_sysconfdir}/pki/nssdb
 
 Name:           opensc
-Version:        0.19.0
-Release:        7%{?dist}
+Version:        0.20.0
+Release:        1%{?dist}
 Summary:        Smart card library and applications
 
 Group:          System Environment/Libraries
@@ -11,26 +11,9 @@ License:        LGPLv2+
 URL:            https://github.com/OpenSC/OpenSC/wiki
 Source0:        https://github.com/OpenSC/OpenSC/releases/download/%{version}/%{name}-%{version}.tar.gz
 Source1:        opensc.module
-# https://github.com/OpenSC/OpenSC/pull/1435
-# https://github.com/OpenSC/OpenSC/pull/1521
-# parts of
-# https://github.com/OpenSC/OpenSC/pull/1556
-# https://github.com/OpenSC/OpenSC/pull/1503
-# https://github.com/OpenSC/OpenSC/pull/1505
-Patch2:         opensc-0.19.0-rsa-pss.patch
-# https://github.com/OpenSC/OpenSC/pull/1489
-Patch3:         opensc-0.19.0-coverity.patch
-# https://github.com/OpenSC/OpenSC/pull/1500
-Patch4:         opensc-0.19.0-coolkey-matching.patch
-# https://github.com/OpenSC/OpenSC/pull/1502
-Patch5:         opensc-0.19.0-cac1.patch
 Patch6:         opensc-0.19.0-pinpad.patch
-# https://github.com/OpenSC/OpenSC/pull/1549
-Patch7:         opensc-0.19.0-dual.patch
 # https://github.com/OpenSC/OpenSC/pull/1772
 Patch8:         opensc-0.19.0-idprime.patch
-# https://github.com/OpenSC/OpenSC/pull/1532
-Patch9:         opensc-0.19.0-coolkey-2k.patch
 
 BuildRequires:  pcsc-lite-devel
 BuildRequires:  readline-devel
@@ -40,6 +23,7 @@ BuildRequires:  docbook-style-xsl
 BuildRequires:  autoconf automake libtool gcc
 BuildRequires:  desktop-file-utils
 BuildRequires:  bash-completion
+BuildRequires:  zlib-devel
 Requires:       pcsc-lite-libs%{?_isa}
 Requires:       pcsc-lite
 Obsoletes:      mozilla-opensc-signer < 0.12.0
@@ -58,14 +42,8 @@ every software/card that does so, too.
 
 %prep
 %setup -q
-%patch2 -p1 -b .pss
-%patch3 -p1 -b .coverity
-%patch4 -p1 -b .coolkey-match
-%patch5 -p1 -b .cac1
 %patch6 -p1 -b .pinpad
-%patch7 -p1 -b .dual
 %patch8 -p1 -b .idprime
-%patch9 -p1 -b .coolkey-2k
 
 cp -p src/pkcs15init/README ./README.pkcs15init
 cp -p src/scconf/README.scconf .
@@ -80,6 +58,7 @@ sed -i -e 's/opensc.conf/opensc-%{_arch}.conf/g' src/libopensc/Makefile.in
 %endif
 sed -i -e 's|"/lib /usr/lib\b|"/%{_lib} %{_libdir}|' configure # lib64 rpaths
 %configure  --disable-static \
+  --disable-autostart-items \
   --disable-assert \
   --enable-pcsc \
   --disable-tests \
@@ -122,6 +101,11 @@ rm -rf %{buildroot}%{_datadir}/bash-completion/
 # the npa-tool builds to nothing since we do not have OpenPACE library
 rm -rf %{buildroot}%{_bindir}/npa-tool
 rm -rf %{buildroot}%{_mandir}/man1/npa-tool.1*
+
+# We use p11-kit for pkcs11 modules registration
+rm -rf %{buildroot}%{_bindir}/pkcs11-register
+# It is even missing the manual page
+#rm -rf %{buildroot}%{_mandir}/man1/pkcs11-register.1*
 
 desktop-file-validate %{buildroot}/%{_datadir}/applications/org.opensc.notify.desktop
 
@@ -183,6 +167,7 @@ fi
 %{_bindir}/westcos-tool
 %{_bindir}/egk-tool
 %{_datadir}/applications/org.opensc.notify.desktop
+%{_bindir}/goid-tool
 %{_libdir}/lib*.so.*
 %{_libdir}/opensc-pkcs11.so
 %{_libdir}/pkcs11-spy.so
@@ -217,6 +202,9 @@ fi
 
 
 %changelog
+* Wed Apr 22 2020 Jakub Jelen <jjelen@redhat.com> - 0.20.0-1
+- Rebase to current upstream release (#1810660)
+
 * Mon Nov 25 2019 Jakub Jelen <jjelen@redhat.com> - 0.19.0-7
 - Unbreak RSA-PSS mechanisms in -6 release (#1775673)
 
