@@ -3,7 +3,7 @@
 
 Name:           opensc
 Version:        0.19.0
-Release:        5%{?dist}
+Release:        7%{?dist}
 Summary:        Smart card library and applications
 
 Group:          System Environment/Libraries
@@ -27,6 +27,10 @@ Patch5:         opensc-0.19.0-cac1.patch
 Patch6:         opensc-0.19.0-pinpad.patch
 # https://github.com/OpenSC/OpenSC/pull/1549
 Patch7:         opensc-0.19.0-dual.patch
+# https://github.com/OpenSC/OpenSC/pull/1772
+Patch8:         opensc-0.19.0-idprime.patch
+# https://github.com/OpenSC/OpenSC/pull/1532
+Patch9:         opensc-0.19.0-coolkey-2k.patch
 
 BuildRequires:  pcsc-lite-devel
 BuildRequires:  readline-devel
@@ -60,6 +64,8 @@ every software/card that does so, too.
 %patch5 -p1 -b .cac1
 %patch6 -p1 -b .pinpad
 %patch7 -p1 -b .dual
+%patch8 -p1 -b .idprime
+%patch9 -p1 -b .coolkey-2k
 
 cp -p src/pkcs15init/README ./README.pkcs15init
 cp -p src/scconf/README.scconf .
@@ -211,6 +217,13 @@ fi
 
 
 %changelog
+* Mon Nov 25 2019 Jakub Jelen <jjelen@redhat.com> - 0.19.0-7
+- Unbreak RSA-PSS mechanisms in -6 release (#1775673)
+
+* Thu Nov 14 2019 Jakub Jelen <jjelen@redhat.com> - 0.19.0-6
+- Add support for Gemalto IDPrime smart cards (#1657970)
+- Fix 2k RSA key operations with Coolkey (#1766712)
+
 * Thu Apr 18 2019 Jakub Jelen <jjelen@redhat.com> - 0.19.0-5
 - Avoid multilib issues (#1693380)
 
