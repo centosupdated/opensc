@@ -3,7 +3,7 @@
 
 Name:           opensc
 Version:        0.20.0
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Smart card library and applications
 
 Group:          System Environment/Libraries
@@ -16,6 +16,17 @@ Patch6:         opensc-0.19.0-pinpad.patch
 Patch8:         opensc-0.19.0-idprime.patch
 # https://github.com/OpenSC/OpenSC/pull/1987
 Patch9:         opensc-0.20.0-cardos.patch
+# https://github.com/OpenSC/OpenSC/pull/2129
+Patch10:        opensc-0.20.0-cac-pin-change.patch
+# https://github.com/OpenSC/OpenSC/commit/6903aebf
+Patch11:        opensc-0.20.0-CVE-2020-26570.patch
+# https://github.com/OpenSC/OpenSC/commit/ed55fcd2
+Patch12:        opensc-0.20.0-CVE-2020-26571.patch
+# https://github.com/OpenSC/OpenSC/commit/9d294de9
+Patch13:        opensc-0.20.0-CVE-2020-26572.patch
+# https://github.com/OpenSC/OpenSC/commit/8d4af9eb
+Patch14:        opensc-0.20.0-label-padding.patch
+
 
 BuildRequires:  pcsc-lite-devel
 BuildRequires:  readline-devel
@@ -47,6 +58,11 @@ every software/card that does so, too.
 %patch6 -p1 -b .pinpad
 %patch8 -p1 -b .idprime
 %patch9 -p1 -b .cardos
+%patch10 -p1 -b .cac-pin-change
+%patch11 -p1 -b .CVE-2020-26570
+%patch12 -p1 -b .CVE-2020-26571
+%patch13 -p1 -b .CVE-2020-26572
+%patch14 -p1 -b .padding
 
 cp -p src/pkcs15init/README ./README.pkcs15init
 cp -p src/scconf/README.scconf .
@@ -205,6 +221,11 @@ fi
 
 
 %changelog
+* Tue Oct 20 2020 Jakub Jelen <jjelen@redhat.com> - 0.20.0-3
+- Support PIN change for HID Alt tokens (#1830901)
+- Fix CVE-2020-26570, CVE-2020-26571 and CVE-2020-26572
+- Fix right padding of token labels of some cards (#1877973)
+
 * Wed May 27 2020 Jakub Jelen <jjelen@redhat.com> - 0.20.0-2
 - Unbreak different CardOS 5 configurations supporting raw RSA (#1830856)
 
