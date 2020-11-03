@@ -1,7 +1,68 @@
-diff -up opensc-0.19.0/src/libopensc/card-cac1.c.idprime opensc-0.19.0/src/libopensc/card-cac1.c
---- opensc-0.19.0/src/libopensc/card-cac1.c.idprime	2019-11-14 09:42:03.557198986 +0100
-+++ opensc-0.19.0/src/libopensc/card-cac1.c	2019-11-14 09:42:03.563199045 +0100
-@@ -59,6 +59,7 @@
+diff --git a/src/libopensc/Makefile.am b/src/libopensc/Makefile.am
+index 49d122682f..a9f200c959 100644
+--- a/src/libopensc/Makefile.am
++++ b/src/libopensc/Makefile.am
+@@ -48,14 +48,14 @@ libopensc_la_SOURCES_BASE = \
+ 	card-iasecc.c iasecc-sdo.c iasecc-sm.c card-sc-hsm.c \
+ 	card-dnie.c cwa14890.c cwa-dnie.c \
+ 	card-isoApplet.c card-masktech.c card-gids.c card-jpki.c \
+-	card-npa.c card-esteid2018.c \
++	card-npa.c card-esteid2018.c card-idprime.c \
+ 	\
+ 	pkcs15-openpgp.c pkcs15-starcert.c \
+ 	pkcs15-tcos.c pkcs15-esteid.c pkcs15-gemsafeGPK.c \
+ 	pkcs15-actalis.c pkcs15-atrust-acos.c pkcs15-tccardos.c pkcs15-piv.c \
+ 	pkcs15-cac.c pkcs15-esinit.c pkcs15-westcos.c pkcs15-pteid.c \
+ 	pkcs15-oberthur.c pkcs15-itacns.c pkcs15-gemsafeV1.c pkcs15-sc-hsm.c \
+-	pkcs15-coolkey.c pkcs15-din-66291.c \
++	pkcs15-coolkey.c pkcs15-din-66291.c pkcs15-idprime.c \
+ 	pkcs15-dnie.c pkcs15-gids.c pkcs15-iasecc.c pkcs15-jpki.c pkcs15-esteid2018.c \
+ 	compression.c p15card-helper.c sm.c \
+ 	aux-data.c
+@@ -131,14 +131,14 @@ TIDY_FILES = \
+ 	card-iasecc.c iasecc-sdo.c iasecc-sm.c card-sc-hsm.c \
+ 	cwa14890.c cwa-dnie.c \
+ 	card-isoApplet.c card-masktech.c card-jpki.c \
+-	card-npa.c card-esteid2018.c \
++	card-npa.c card-esteid2018.c card-idprime.c \
+ 	\
+ 	pkcs15-openpgp.c \
+ 	pkcs15-tcos.c pkcs15-esteid.c \
+ 	pkcs15-actalis.c pkcs15-atrust-acos.c pkcs15-tccardos.c \
+ 	pkcs15-cac.c pkcs15-esinit.c pkcs15-westcos.c pkcs15-pteid.c \
+ 	pkcs15-oberthur.c pkcs15-itacns.c pkcs15-sc-hsm.c \
+-	pkcs15-coolkey.c pkcs15-din-66291.c \
++	pkcs15-coolkey.c pkcs15-din-66291.c pkcs15-idprime.c \
+ 	pkcs15-dnie.c pkcs15-gids.c pkcs15-iasecc.c pkcs15-jpki.c pkcs15-esteid2018.c \
+ 	compression.c p15card-helper.c sm.c \
+ 	aux-data.c \
+diff --git a/src/libopensc/Makefile.mak b/src/libopensc/Makefile.mak
+index 487fbeb4a6..2e3c30c22b 100644
+--- a/src/libopensc/Makefile.mak
++++ b/src/libopensc/Makefile.mak
+@@ -27,7 +27,7 @@ OBJECTS			= \
+ 	card-iasecc.obj iasecc-sdo.obj iasecc-sm.obj cwa-dnie.obj cwa14890.obj \
+ 	card-sc-hsm.obj card-dnie.obj card-isoApplet.obj pkcs15-coolkey.obj \
+ 	card-masktech.obj card-gids.obj card-jpki.obj \
+-	card-npa.obj card-esteid2018.obj \
++	card-npa.obj card-esteid2018.obj card-idprime.obj \
+ 	\
+ 	pkcs15-openpgp.obj pkcs15-starcert.obj \
+ 	pkcs15-tcos.obj pkcs15-esteid.obj pkcs15-gemsafeGPK.obj \
+@@ -35,7 +35,7 @@ OBJECTS			= \
+ 	pkcs15-cac.obj pkcs15-esinit.obj pkcs15-westcos.obj pkcs15-pteid.obj pkcs15-din-66291.obj \
+ 	pkcs15-oberthur.obj pkcs15-itacns.obj pkcs15-gemsafeV1.obj pkcs15-sc-hsm.obj \
+ 	pkcs15-dnie.obj pkcs15-gids.obj pkcs15-iasecc.obj pkcs15-jpki.obj \
+-	pkcs15-esteid2018.obj \
++	pkcs15-esteid2018.obj pkcs15-idprime.obj \
+ 	compression.obj p15card-helper.obj sm.obj \
+ 	aux-data.obj \
+ 	$(TOPDIR)\win32\versioninfo.res
+diff --git a/src/libopensc/card-cac.c b/src/libopensc/card-cac.c
+index d59b4337c8..2c9361df88 100644
+--- a/src/libopensc/card-cac.c
++++ b/src/libopensc/card-cac.c
+@@ -54,6 +54,7 @@
  #endif
  #include "iso7816.h"
  #include "card-cac-common.h"
@@ -9,10 +70,11 @@ diff -up opensc-0.19.0/src/libopensc/card-cac1.c.idprime opensc-0.19.0/src/libop
  
  /*
   *  CAC hardware and APDU constants
-diff -up opensc-0.19.0/src/libopensc/card-cac.c.idprime opensc-0.19.0/src/libopensc/card-cac.c
---- opensc-0.19.0/src/libopensc/card-cac.c.idprime	2019-11-14 09:42:03.556198976 +0100
-+++ opensc-0.19.0/src/libopensc/card-cac.c	2019-11-14 09:42:03.563199045 +0100
-@@ -59,6 +59,7 @@
+diff --git a/src/libopensc/card-cac1.c b/src/libopensc/card-cac1.c
+index 08d62b62cc..67035d64e6 100644
+--- a/src/libopensc/card-cac1.c
++++ b/src/libopensc/card-cac1.c
+@@ -54,6 +54,7 @@
  #endif
  #include "iso7816.h"
  #include "card-cac-common.h"
@@ -20,30 +82,12 @@ diff -up opensc-0.19.0/src/libopensc/card-cac.c.idprime opensc-0.19.0/src/libope
  
  /*
   *  CAC hardware and APDU constants
-diff -up opensc-0.19.0/src/libopensc/cardctl.h.idprime opensc-0.19.0/src/libopensc/cardctl.h
---- opensc-0.19.0/src/libopensc/cardctl.h.idprime	2018-09-13 13:52:42.000000000 +0200
-+++ opensc-0.19.0/src/libopensc/cardctl.h	2019-11-14 09:42:03.563199045 +0100
-@@ -303,6 +303,16 @@ enum {
- 	SC_CARDCTL_GIDS_INITIALIZE,
- 	SC_CARDCTL_GIDS_SET_ADMIN_KEY,
- 	SC_CARDCTL_GIDS_AUTHENTICATE_ADMIN,
-+
-+	/*
-+	 * IDPrime specific calls
-+	 */
-+	SC_CARDCTL_IDPRIME_BASE = _CTL_PREFIX('I', 'D', 'P'),
-+	SC_CARDCTL_IDPRIME_INIT_GET_OBJECTS,
-+	SC_CARDCTL_IDPRIME_GET_NEXT_OBJECT,
-+	SC_CARDCTL_IDPRIME_FINAL_GET_OBJECTS,
-+	SC_CARDCTL_IDPRIME_GET_TOKEN_NAME,
-+
- };
- 
- enum {
-diff -up opensc-0.19.0/src/libopensc/card-idprime.c.idprime opensc-0.19.0/src/libopensc/card-idprime.c
---- opensc-0.19.0/src/libopensc/card-idprime.c.idprime	2019-11-14 09:42:03.563199045 +0100
-+++ opensc-0.19.0/src/libopensc/card-idprime.c	2019-11-14 09:42:03.563199045 +0100
-@@ -0,0 +1,789 @@
+diff --git a/src/libopensc/card-idprime.c b/src/libopensc/card-idprime.c
+new file mode 100644
+index 0000000000..7399830afd
+--- /dev/null
++++ b/src/libopensc/card-idprime.c
+@@ -0,0 +1,803 @@
 +/*
 + * card-idprime.c: Support for Gemalto IDPrime smart cards
 + *
@@ -124,6 +168,7 @@ diff -up opensc-0.19.0/src/libopensc/card-idprime.c.idprime opensc-0.19.0/src/li
 +	size_t file_size;		/* this is real file size since IDPrime is quite strict about lengths */
 +	list_t pki_list;		/* list of pki containers */
 +	idprime_object_t *pki_current;	/* current pki object _ctl function */
++	int tinfo_present;		/* Token Info Label object is present*/
 +	u8 tinfo_df[2];			/* DF of object with Token Info Label */
 +} idprime_private_data_t;
 +
@@ -189,12 +234,14 @@ diff -up opensc-0.19.0/src/libopensc/card-idprime.c.idprime opensc-0.19.0/src/li
 +	/* Returns FCI with expected length of data */
 +	sc_format_path("0101", &index_path);
 +	r = iso_ops->select_file(card, &index_path, &file);
-+	if (r != SC_SUCCESS) {
-+		sc_file_free(file);
-+		LOG_FUNC_RETURN(card->ctx, r);
++	if (r == SC_SUCCESS) {
++		r = file->size;
 +	}
-+	r = file->size;
 +	sc_file_free(file);
++	/* Ignore too large files */
++	if (r > MAX_FILE_SIZE) {
++		r = SC_ERROR_INVALID_DATA;
++	}
 +	return r;
 +}
 +
@@ -230,7 +277,7 @@ diff -up opensc-0.19.0/src/libopensc/card-idprime.c.idprime opensc-0.19.0/src/li
 +		new_object.df[0] = start[0];
 +		new_object.df[1] = start[1];
 +		/* Second two bytes refer to the object size */
-+                new_object.length = bebytes2ushort(&start[2]);
++		new_object.length = bebytes2ushort(&start[2]);
 +		sc_debug(card->ctx, SC_LOG_DEBUG_VERBOSE, "df=%s, len=%u",
 +			sc_dump_hex(new_object.df, sizeof(new_object.df)), new_object.length);
 +		/* in minidriver, mscp/kxcNN or kscNN lists certificates */
@@ -244,7 +291,6 @@ diff -up opensc-0.19.0/src/libopensc/card-idprime.c.idprime opensc-0.19.0/src/li
 +				/* The key reference is one bigger than the value found here for some reason */
 +				new_object.key_reference = start[8] + 1;
 +			}
-+			new_object.fd++;
 +			sc_debug(card->ctx, SC_LOG_DEBUG_VERBOSE, "Found certificate with fd=%d, key_ref=%d",
 +				new_object.fd, new_object.key_reference);
 +			idprime_add_object_to_list(&priv->pki_list, &new_object);
@@ -252,13 +298,13 @@ diff -up opensc-0.19.0/src/libopensc/card-idprime.c.idprime opensc-0.19.0/src/li
 +		/* This looks like non-standard extension listing pkcs11 token info label in my card */
 +		} else if ((memcmp(&start[4], "tinfo", 6) == 0) && (memcmp(&start[12], "p11", 4) == 0)) {
 +			memcpy(priv->tinfo_df, new_object.df, sizeof(priv->tinfo_df));
++			priv->tinfo_present = 1;
 +			sc_debug(card->ctx, SC_LOG_DEBUG_VERBOSE, "Found p11/tinfo object");
 +		}
 +	}
 +	r = SC_SUCCESS;
 +done:
-+	if (buf)
-+		free(buf);
++	free(buf);
 +	LOG_FUNC_RETURN(card->ctx, r);
 +}
 +
@@ -322,7 +368,18 @@ diff -up opensc-0.19.0/src/libopensc/card-idprime.c.idprime opensc-0.19.0/src/li
 +
 +	card->drv_data = priv;
 +
-+	card->name = "Gemalto IDPrime";
++	switch (card->type) {
++	case SC_CARD_TYPE_IDPRIME_V1:
++		card->name = "Gemalto IDPrime (OSv1)";
++		break;
++	case SC_CARD_TYPE_IDPRIME_V2:
++		card->name = "Gemalto IDPrime (OSv2)";
++		break;
++	case SC_CARD_TYPE_IDPRIME_GENERIC:
++	default:
++		card->name = "Gemalto IDPrime (generic)";
++		break;
++	}
 +	card->cla = 0x00;
 +
 +	/* Set up algorithm info. */
@@ -424,13 +481,15 @@ diff -up opensc-0.19.0/src/libopensc/card-idprime.c.idprime opensc-0.19.0/src/li
 +	r = iso_ops->select_file(card, &cardid_path, &file);
 +	if (r != SC_SUCCESS || file->size != IDPRIME_CARDID_LEN) { /* The cardid is always 16 B */
 +		sc_file_free(file);
-+                LOG_FUNC_RETURN(card->ctx, SC_ERROR_WRONG_LENGTH);
++		LOG_FUNC_RETURN(card->ctx, SC_ERROR_WRONG_LENGTH);
 +	}
 +
 +	r = iso_ops->read_binary(card, 0, buf, file->size, 0);
 +	sc_file_free(file);
 +	if (r < 1) {
-+                LOG_FUNC_RETURN(card->ctx, r);
++		LOG_FUNC_RETURN(card->ctx, r);
++	} else if (r != IDPRIME_CARDID_LEN) {
++		LOG_FUNC_RETURN(card->ctx, SC_ERROR_INVALID_DATA);
 +	}
 +
 +	serial->len = MIN(IDPRIME_CARDID_LEN, SC_MAX_SERIALNR);
@@ -452,7 +511,7 @@ diff -up opensc-0.19.0/src/libopensc/card-idprime.c.idprime opensc-0.19.0/src/li
 +		LOG_FUNC_RETURN(card->ctx, SC_ERROR_INVALID_ARGUMENTS);
 +	}
 +
-+	if (memcmp(priv->tinfo_df, "\0\0", 2) == 0) {
++	if (!priv->tinfo_present) {
 +		LOG_FUNC_RETURN(card->ctx, SC_ERROR_NOT_SUPPORTED);
 +	}
 +
@@ -460,14 +519,14 @@ diff -up opensc-0.19.0/src/libopensc/card-idprime.c.idprime opensc-0.19.0/src/li
 +	r = iso_ops->select_file(card, &tinfo_path, &file);
 +	if (r != SC_SUCCESS || file->size == 0) {
 +		sc_file_free(file);
-+                LOG_FUNC_RETURN(card->ctx, SC_ERROR_NOT_SUPPORTED);
++		LOG_FUNC_RETURN(card->ctx, SC_ERROR_NOT_SUPPORTED);
 +	}
 +
 +	/* First two bytes lists 0x01, the second indicates length */
-+	r = iso_ops->read_binary(card, 0, buf, 2,  0);
++	r = iso_ops->read_binary(card, 0, buf, 2, 0);
 +	if (r < 2 || buf[1] > file->size) { /* make sure we do not overrun */
 +		sc_file_free(file);
-+                LOG_FUNC_RETURN(card->ctx, r);
++		LOG_FUNC_RETURN(card->ctx, r);
 +	}
 +	sc_file_free(file);
 +
@@ -479,7 +538,7 @@ diff -up opensc-0.19.0/src/libopensc/card-idprime.c.idprime opensc-0.19.0/src/li
 +	r = iso_ops->read_binary(card, 2, (unsigned char *)*tname, buf[1], 0);
 +	if (r < 1) {
 +		free(*tname);
-+                LOG_FUNC_RETURN(card->ctx, r);
++		LOG_FUNC_RETURN(card->ctx, r);
 +	}
 +
 +	if ((*tname)[r-1] != '\0') {
@@ -527,15 +586,14 @@ diff -up opensc-0.19.0/src/libopensc/card-idprime.c.idprime opensc-0.19.0/src/li
 +
 +	SC_FUNC_CALLED(card->ctx, SC_LOG_DEBUG_VERBOSE);
 +
-+	if (priv) { /* don't record anything if we haven't been initialized yet */
-+		/* forget any old cached values */
-+		if (priv->cache_buf) {
-+			free(priv->cache_buf);
-+			priv->cache_buf = NULL;
-+		}
-+		priv->cache_buf_len = 0;
-+		priv->cached = 0;
++	/* forget any old cached values */
++	if (priv->cache_buf) {
++		free(priv->cache_buf);
++		priv->cache_buf = NULL;
 +	}
++	priv->cache_buf_len = 0;
++	priv->cached = 0;
++
 +	r = iso_ops->select_file(card, in_path, file_out);
 +	if (r == SC_SUCCESS && priv && file_out != NULL) {
 +		/* Try to read first bytes of the file to fix FCI in case of
@@ -561,7 +619,7 @@ diff -up opensc-0.19.0/src/libopensc/card-idprime.c.idprime opensc-0.19.0/src/li
 +	int size;
 +
 +	sc_log(card->ctx, "called; %"SC_FORMAT_LEN_SIZE_T"u bytes at offset %d",
-+	       count, offset);
++		count, offset);
 +
 +	if (!priv->cached && offset == 0) {
 +		// this function is called to read and uncompress the certificate
@@ -583,7 +641,7 @@ diff -up opensc-0.19.0/src/libopensc/card-idprime.c.idprime opensc-0.19.0/src/li
 +			r = sc_decompress_alloc(&priv->cache_buf, &(priv->cache_buf_len),
 +				buffer+4, priv->file_size-4, COMPRESSION_AUTO);
 +			if (r != SC_SUCCESS) {
-+				sc_log(card->ctx,  "Zlib error: %d", r);
++				sc_log(card->ctx, "Zlib error: %d", r);
 +				LOG_FUNC_RETURN(card->ctx, r);
 +			}
 +			if (priv->cache_buf_len != expectedsize) {
@@ -686,7 +744,7 @@ diff -up opensc-0.19.0/src/libopensc/card-idprime.c.idprime opensc-0.19.0/src/li
 +	int r;
 +	struct sc_apdu apdu;
 +	u8 *p;
-+	u8 sbuf[4096]; /* needs work. for 3072 keys, needs 384+10 or so */
++	u8 sbuf[128]; /* For SHA-512 we need 64 + 2 bytes */
 +	u8 rbuf[4096]; /* needs work. for 3072 keys, needs 384+2 or so */
 +	size_t rbuflen = sizeof(rbuf);
 +
@@ -766,8 +824,8 @@ diff -up opensc-0.19.0/src/libopensc/card-idprime.c.idprime opensc-0.19.0/src/li
 +	}
 +	LOG_FUNC_CALLED(card->ctx);
 +	sc_log(card->ctx,
-+	       "IDPrime decipher: in-len %"SC_FORMAT_LEN_SIZE_T"u, out-len %"SC_FORMAT_LEN_SIZE_T"u",
-+	       crgram_len, outlen);
++		"IDPrime decipher: in-len %"SC_FORMAT_LEN_SIZE_T"u, out-len %"SC_FORMAT_LEN_SIZE_T"u",
++		crgram_len, outlen);
 +
 +	sbuf = malloc(crgram_len + 1);
 +	if (sbuf == NULL)
@@ -833,10 +891,32 @@ diff -up opensc-0.19.0/src/libopensc/card-idprime.c.idprime opensc-0.19.0/src/li
 +{
 +	return sc_get_driver();
 +}
-diff -up opensc-0.19.0/src/libopensc/cards.h.idprime opensc-0.19.0/src/libopensc/cards.h
---- opensc-0.19.0/src/libopensc/cards.h.idprime	2019-11-14 09:42:03.561199025 +0100
-+++ opensc-0.19.0/src/libopensc/cards.h	2019-11-14 09:45:23.000180086 +0100
-@@ -240,6 +240,7 @@ enum {
+diff --git a/src/libopensc/cardctl.h b/src/libopensc/cardctl.h
+index ac1969256b..7bba7e6687 100644
+--- a/src/libopensc/cardctl.h
++++ b/src/libopensc/cardctl.h
+@@ -303,6 +303,16 @@ enum {
+ 	SC_CARDCTL_GIDS_INITIALIZE,
+ 	SC_CARDCTL_GIDS_SET_ADMIN_KEY,
+ 	SC_CARDCTL_GIDS_AUTHENTICATE_ADMIN,
++
++	/*
++	 * IDPrime specific calls
++	 */
++	SC_CARDCTL_IDPRIME_BASE = _CTL_PREFIX('I', 'D', 'P'),
++	SC_CARDCTL_IDPRIME_INIT_GET_OBJECTS,
++	SC_CARDCTL_IDPRIME_GET_NEXT_OBJECT,
++	SC_CARDCTL_IDPRIME_FINAL_GET_OBJECTS,
++	SC_CARDCTL_IDPRIME_GET_TOKEN_NAME,
++
+ };
+ 
+ enum {
+diff --git a/src/libopensc/cards.h b/src/libopensc/cards.h
+index 24d73c094a..cb0501c3aa 100644
+--- a/src/libopensc/cards.h
++++ b/src/libopensc/cards.h
+@@ -234,6 +234,7 @@ enum {
  	/* JPKI cards */
  	SC_CARD_TYPE_JPKI_BASE = 31000,
  
@@ -844,10 +924,10 @@ diff -up opensc-0.19.0/src/libopensc/cards.h.idprime opensc-0.19.0/src/libopensc
  	SC_CARD_TYPE_COOLKEY_BASE = 32000,
  	SC_CARD_TYPE_COOLKEY_GENERIC,
  
-@@ -253,6 +254,12 @@ enum {
- 	SC_CARD_TYPE_NPA = 34000,
- 	SC_CARD_TYPE_NPA_TEST,
- 	SC_CARD_TYPE_NPA_ONLINE,
+@@ -258,6 +259,12 @@ enum {
+ 	SC_CARD_TYPE_RUTOKEN_ECP_SC,
+ 	SC_CARD_TYPE_RUTOKEN_LITE,
+ 	SC_CARD_TYPE_RUTOKEN_LITE_SC,
 +
 +	/* IDPrime cards */
 +	SC_CARD_TYPE_IDPRIME_BASE = 37000,
@@ -857,69 +937,31 @@ diff -up opensc-0.19.0/src/libopensc/cards.h.idprime opensc-0.19.0/src/libopensc
  };
  
  extern sc_card_driver_t *sc_get_default_driver(void);
-@@ -296,6 +303,7 @@ extern sc_card_driver_t *sc_get_coolkey_
- extern sc_card_driver_t *sc_get_cac_driver(void);
+@@ -301,6 +308,7 @@ extern sc_card_driver_t *sc_get_cac_driver(void);
  extern sc_card_driver_t *sc_get_cac1_driver(void);
  extern sc_card_driver_t *sc_get_npa_driver(void);
+ extern sc_card_driver_t *sc_get_esteid2018_driver(void);
 +extern sc_card_driver_t *sc_get_idprime_driver(void);
  
  #ifdef __cplusplus
  }
-diff -up opensc-0.19.0/src/libopensc/ctx.c.idprime opensc-0.19.0/src/libopensc/ctx.c
---- opensc-0.19.0/src/libopensc/ctx.c.idprime	2019-11-14 09:42:03.564199055 +0100
-+++ opensc-0.19.0/src/libopensc/ctx.c	2019-11-14 09:46:07.142618618 +0100
-@@ -147,6 +147,7 @@ static const struct _sc_driver_entry int
- 	{ "jpki",	(void *(*)(void)) sc_get_jpki_driver },
- 	{ "npa",	(void *(*)(void)) sc_get_npa_driver },
- 	{ "cac1",	(void *(*)(void)) sc_get_cac1_driver },
+diff --git a/src/libopensc/ctx.c b/src/libopensc/ctx.c
+index 40f573ed0f..4c5adc6e5f 100644
+--- a/src/libopensc/ctx.c
++++ b/src/libopensc/ctx.c
+@@ -128,6 +128,7 @@ static const struct _sc_driver_entry internal_card_drivers[] = {
+ 	{ "atrust-acos",(void *(*)(void)) sc_get_atrust_acos_driver },
+ 	{ "westcos",	(void *(*)(void)) sc_get_westcos_driver },
+ 	{ "esteid2018",	(void *(*)(void)) sc_get_esteid2018_driver },
 +	{ "idprime",	(void *(*)(void)) sc_get_idprime_driver },
- 	/* The default driver should be last, as it handles all the
- 	 * unrecognized cards. */
- 	{ "default",	(void *(*)(void)) sc_get_default_driver },
-diff -up opensc-0.19.0/src/libopensc/Makefile.am.idprime opensc-0.19.0/src/libopensc/Makefile.am
---- opensc-0.19.0/src/libopensc/Makefile.am.idprime	2019-11-14 09:42:03.562199036 +0100
-+++ opensc-0.19.0/src/libopensc/Makefile.am	2019-11-14 09:43:42.168178253 +0100
-@@ -48,14 +48,14 @@ libopensc_la_SOURCES_BASE = \
- 	card-iasecc.c iasecc-sdo.c iasecc-sm.c card-sc-hsm.c \
- 	card-dnie.c cwa14890.c cwa-dnie.c \
- 	card-isoApplet.c card-masktech.c card-gids.c card-jpki.c \
--	card-npa.c \
-+	card-npa.c card-idprime.c \
- 	\
- 	pkcs15-openpgp.c pkcs15-infocamere.c pkcs15-starcert.c \
- 	pkcs15-tcos.c pkcs15-esteid.c pkcs15-postecert.c pkcs15-gemsafeGPK.c \
- 	pkcs15-actalis.c pkcs15-atrust-acos.c pkcs15-tccardos.c pkcs15-piv.c \
- 	pkcs15-cac.c pkcs15-esinit.c pkcs15-westcos.c pkcs15-pteid.c \
- 	pkcs15-oberthur.c pkcs15-itacns.c pkcs15-gemsafeV1.c pkcs15-sc-hsm.c \
--	pkcs15-coolkey.c pkcs15-din-66291.c \
-+	pkcs15-coolkey.c pkcs15-din-66291.c pkcs15-idprime.c \
- 	pkcs15-dnie.c pkcs15-gids.c pkcs15-iasecc.c pkcs15-jpki.c \
- 	compression.c p15card-helper.c sm.c \
- 	aux-data.c
-diff -up opensc-0.19.0/src/libopensc/Makefile.mak.idprime opensc-0.19.0/src/libopensc/Makefile.mak
---- opensc-0.19.0/src/libopensc/Makefile.mak.idprime	2019-11-14 09:42:03.563199045 +0100
-+++ opensc-0.19.0/src/libopensc/Makefile.mak	2019-11-14 09:44:42.339776109 +0100
-@@ -27,14 +27,14 @@ OBJECTS			= \
- 	card-iasecc.obj iasecc-sdo.obj iasecc-sm.obj cwa-dnie.obj cwa14890.obj \
- 	card-sc-hsm.obj card-dnie.obj card-isoApplet.obj pkcs15-coolkey.obj \
- 	card-masktech.obj card-gids.obj card-jpki.obj \
--	card-npa.obj \
-+	card-npa.obj card-idprime.obj \
- 	\
- 	pkcs15-openpgp.obj pkcs15-infocamere.obj pkcs15-starcert.obj \
- 	pkcs15-tcos.obj pkcs15-esteid.obj pkcs15-postecert.obj pkcs15-gemsafeGPK.obj \
- 	pkcs15-actalis.obj pkcs15-atrust-acos.obj pkcs15-tccardos.obj pkcs15-piv.obj \
- 	pkcs15-cac.obj pkcs15-esinit.obj pkcs15-westcos.obj pkcs15-pteid.obj pkcs15-din-66291.obj \
- 	pkcs15-oberthur.obj pkcs15-itacns.obj pkcs15-gemsafeV1.obj pkcs15-sc-hsm.obj \
--	pkcs15-dnie.obj pkcs15-gids.obj pkcs15-iasecc.obj pkcs15-jpki.obj \
-+	pkcs15-dnie.obj pkcs15-gids.obj pkcs15-iasecc.obj pkcs15-jpki.obj pkcs15-idprime.obj \
- 	compression.obj p15card-helper.obj sm.obj \
- 	aux-data.obj \
- 	$(TOPDIR)\win32\versioninfo.res
-diff -up opensc-0.19.0/src/libopensc/opensc.h.idprime opensc-0.19.0/src/libopensc/opensc.h
---- opensc-0.19.0/src/libopensc/opensc.h.idprime	2019-11-14 09:42:03.524198658 +0100
-+++ opensc-0.19.0/src/libopensc/opensc.h	2019-11-14 09:42:03.564199055 +0100
-@@ -98,12 +98,13 @@ extern "C" {
+ 
+ /* Here should be placed drivers that need some APDU transactions in the
+  * driver's `match_card()` function. */
+diff --git a/src/libopensc/opensc.h b/src/libopensc/opensc.h
+index d8ec42174e..10bea0a013 100644
+--- a/src/libopensc/opensc.h
++++ b/src/libopensc/opensc.h
+@@ -107,12 +107,13 @@ extern "C" {
   * must support at least one of them, and exactly one of them must be selected
   * for a given operation. */
  #define SC_ALGORITHM_RSA_RAW		0x00000001
@@ -934,10 +976,11 @@ diff -up opensc-0.19.0/src/libopensc/opensc.h.idprime opensc-0.19.0/src/libopens
  
  /* If the card is willing to produce a cryptogram with the following
   * hash values, set these flags accordingly.  The interpretation of the hash
-diff -up opensc-0.19.0/src/libopensc/padding.c.idprime opensc-0.19.0/src/libopensc/padding.c
---- opensc-0.19.0/src/libopensc/padding.c.idprime	2019-11-14 09:42:03.540198817 +0100
-+++ opensc-0.19.0/src/libopensc/padding.c	2019-11-14 09:42:03.564199055 +0100
-@@ -499,6 +499,7 @@ int sc_get_encoding_flags(sc_context_t *
+diff --git a/src/libopensc/padding.c b/src/libopensc/padding.c
+index 4a8fc17b9c..5bcb2bb8d9 100644
+--- a/src/libopensc/padding.c
++++ b/src/libopensc/padding.c
+@@ -499,6 +499,7 @@ int sc_get_encoding_flags(sc_context_t *ctx,
  		/* Use the card's raw RSA capability on the padded input */
  		*sflags = SC_ALGORITHM_RSA_PAD_NONE;
  		*pflags = iflags;
@@ -945,10 +988,11 @@ diff -up opensc-0.19.0/src/libopensc/padding.c.idprime opensc-0.19.0/src/libopen
  
  	} else if ((caps & (SC_ALGORITHM_RSA_PAD_PKCS1 | SC_ALGORITHM_RSA_HASH_NONE)) &&
  			(iflags & SC_ALGORITHM_RSA_PAD_PKCS1)) {
-diff -up opensc-0.19.0/src/libopensc/pkcs15-cac.c.idprime opensc-0.19.0/src/libopensc/pkcs15-cac.c
---- opensc-0.19.0/src/libopensc/pkcs15-cac.c.idprime	2019-11-14 09:42:03.546198876 +0100
-+++ opensc-0.19.0/src/libopensc/pkcs15-cac.c	2019-11-14 09:46:46.655011155 +0100
-@@ -87,89 +87,6 @@ static const char * cac_get_name(int typ
+diff --git a/src/libopensc/pkcs15-cac.c b/src/libopensc/pkcs15-cac.c
+index d637dedf19..e8c13d5fea 100644
+--- a/src/libopensc/pkcs15-cac.c
++++ b/src/libopensc/pkcs15-cac.c
+@@ -84,89 +84,6 @@ static const char * cac_get_name(int type)
      return ("CAC");
  }
  
@@ -1038,7 +1082,7 @@ diff -up opensc-0.19.0/src/libopensc/pkcs15-cac.c.idprime opensc-0.19.0/src/libo
  static int sc_pkcs15emu_cac_init(sc_pkcs15_card_t *p15card)
  {
  	static const pindata pins[] = {
-@@ -408,9 +325,9 @@ static int sc_pkcs15emu_cac_init(sc_pkcs
+@@ -407,9 +324,9 @@ static int sc_pkcs15emu_cac_init(sc_pkcs15_card_t *p15card)
  
  		r = sc_pkcs15_get_bitstring_extension(card->ctx, cert_out, &usage_type, &usage, NULL);
  		if (r < 0) {
@@ -1047,13 +1091,14 @@ diff -up opensc-0.19.0/src/libopensc/pkcs15-cac.c.idprime opensc-0.19.0/src/libo
  		}
 -		cac_map_usage(usage, cert_out->key->algorithm, &pubkey_info.usage, &prkey_info.usage, 1);
 +		sc_pkcs15_map_usage(usage, cert_out->key->algorithm, &pubkey_info.usage, &prkey_info.usage, 1);
- 		sc_debug(card->ctx, SC_LOG_DEBUG_NORMAL,  "cert %s: cert_usage=0x%x, pub_usage=0x%x priv_usage=0x%x\n",
+ 		sc_log(card->ctx,   "cert %s: cert_usage=0x%x, pub_usage=0x%x priv_usage=0x%x\n",
  				sc_dump_hex(cert_info.id.value, cert_info.id.len),
  				 usage, pubkey_info.usage, prkey_info.usage);
-diff -up opensc-0.19.0/src/libopensc/pkcs15-cert.c.idprime opensc-0.19.0/src/libopensc/pkcs15-cert.c
---- opensc-0.19.0/src/libopensc/pkcs15-cert.c.idprime	2018-09-13 13:52:42.000000000 +0200
-+++ opensc-0.19.0/src/libopensc/pkcs15-cert.c	2019-11-14 09:42:03.565199065 +0100
-@@ -257,6 +257,8 @@ sc_pkcs15_get_extension(struct sc_contex
+diff --git a/src/libopensc/pkcs15-cert.c b/src/libopensc/pkcs15-cert.c
+index 8606d14af0..7850fad8d8 100644
+--- a/src/libopensc/pkcs15-cert.c
++++ b/src/libopensc/pkcs15-cert.c
+@@ -257,6 +257,8 @@ sc_pkcs15_get_extension(struct sc_context *ctx, struct sc_pkcs15_cert *cert,
  		{ NULL, 0, 0, 0, NULL, NULL }
  	};
  
@@ -1062,7 +1107,7 @@ diff -up opensc-0.19.0/src/libopensc/pkcs15-cert.c.idprime opensc-0.19.0/src/lib
  	for (next_ext = cert->extensions, next_ext_len = cert->extensions_len; next_ext_len; ) {
  		/* unwrap the set and point to the next ava */
  		ext = sc_asn1_skip_tag(ctx, &next_ext, &next_ext_len,
-@@ -322,6 +324,8 @@ sc_pkcs15_get_bitstring_extension(struct
+@@ -324,6 +326,8 @@ sc_pkcs15_get_bitstring_extension(struct sc_context *ctx,
  		{ NULL, 0, 0, 0, NULL, NULL }
  	};
  
@@ -1071,7 +1116,7 @@ diff -up opensc-0.19.0/src/libopensc/pkcs15-cert.c.idprime opensc-0.19.0/src/lib
  	r = sc_pkcs15_get_extension(ctx, cert, type, &bit_string, &bit_string_len, is_critical);
  	LOG_TEST_RET(ctx, r, "Get extension error");
  
-@@ -533,6 +537,88 @@ sc_pkcs15_encode_cdf_entry(sc_context_t
+@@ -550,6 +554,88 @@ sc_pkcs15_encode_cdf_entry(sc_context_t *ctx, const struct sc_pkcs15_object *obj
  	return r;
  }
  
@@ -1160,22 +1205,11 @@ diff -up opensc-0.19.0/src/libopensc/pkcs15-cert.c.idprime opensc-0.19.0/src/lib
  
  void
  sc_pkcs15_free_certificate(struct sc_pkcs15_cert *cert)
-diff -up opensc-0.19.0/src/libopensc/pkcs15.h.idprime opensc-0.19.0/src/libopensc/pkcs15.h
---- opensc-0.19.0/src/libopensc/pkcs15.h.idprime	2018-09-13 13:52:42.000000000 +0200
-+++ opensc-0.19.0/src/libopensc/pkcs15.h	2019-11-14 09:42:03.565199065 +0100
-@@ -732,6 +732,9 @@ int sc_pkcs15_get_name_from_dn(struct sc
-                               const u8 *dn, size_t dn_len,
-                               const struct sc_object_id *type,
-                               u8 **name, size_t *name_len);
-+int sc_pkcs15_map_usage(unsigned int cert_usage, int algorithm,
-+			unsigned int *pub_usage_ptr, unsigned int *pr_usage_ptr,
-+			int allow_nonrepudiation);
- int sc_pkcs15_get_extension(struct sc_context *ctx,
-                             struct sc_pkcs15_cert *cert,
-                             const struct sc_object_id *type,
-diff -up opensc-0.19.0/src/libopensc/pkcs15-idprime.c.idprime opensc-0.19.0/src/libopensc/pkcs15-idprime.c
---- opensc-0.19.0/src/libopensc/pkcs15-idprime.c.idprime	2019-11-14 09:42:03.565199065 +0100
-+++ opensc-0.19.0/src/libopensc/pkcs15-idprime.c	2019-11-14 09:49:19.494529520 +0100
+diff --git a/src/libopensc/pkcs15-idprime.c b/src/libopensc/pkcs15-idprime.c
+new file mode 100644
+index 0000000000..d882696997
+--- /dev/null
++++ b/src/libopensc/pkcs15-idprime.c
 @@ -0,0 +1,286 @@
 +/*
 + * partial PKCS15 emulation for IDPrime cards.
@@ -1212,6 +1246,8 @@ diff -up opensc-0.19.0/src/libopensc/pkcs15-idprime.c.idprime opensc-0.19.0/src/
 +#include "pkcs15.h"
 +
 +#define CERT_LABEL_TEMPLATE "Certificate %d"
++#define PUBKEY_LABEL_TEMPLATE "Public key %d"
++#define PRIVKEY_LABEL_TEMPLATE "Private key %d"
 +
 +static int idprime_detect_card(sc_pkcs15_card_t *p15card)
 +{
@@ -1271,8 +1307,8 @@ diff -up opensc-0.19.0/src/libopensc/pkcs15-idprime.c.idprime opensc-0.19.0/src/
 +	pin_info.attrs.pin.flags         = SC_PKCS15_PIN_FLAG_INITIALIZED;
 +	pin_info.attrs.pin.type          = SC_PKCS15_PIN_TYPE_ASCII_NUMERIC;
 +	pin_info.attrs.pin.min_length    = 4;
-+	pin_info.attrs.pin.stored_length = 12;
-+	pin_info.attrs.pin.max_length    = 12;
++	pin_info.attrs.pin.stored_length = 0;
++	pin_info.attrs.pin.max_length    = 16;
 +	pin_info.tries_left    = -1;
 +
 +	sc_log(card->ctx,  "IDPrime Adding pin with label=%s", pin_label);
@@ -1339,8 +1375,8 @@ diff -up opensc-0.19.0/src/libopensc/pkcs15-idprime.c.idprime opensc-0.19.0/src/
 +		prkey_info.native        = 1;
 +
 +		snprintf(cert_obj.label, SC_PKCS15_MAX_LABEL_SIZE, CERT_LABEL_TEMPLATE, i+1);
-+		snprintf(pubkey_obj.label, SC_PKCS15_MAX_LABEL_SIZE, CERT_LABEL_TEMPLATE, i+1);
-+		snprintf(prkey_obj.label, SC_PKCS15_MAX_LABEL_SIZE, CERT_LABEL_TEMPLATE, i+1);
++		snprintf(pubkey_obj.label, SC_PKCS15_MAX_LABEL_SIZE, PUBKEY_LABEL_TEMPLATE, i+1);
++		snprintf(prkey_obj.label, SC_PKCS15_MAX_LABEL_SIZE, PRIVKEY_LABEL_TEMPLATE, i+1);
 +		prkey_obj.flags = SC_PKCS15_CO_FLAG_PRIVATE;
 +		sc_pkcs15_format_id(pin_id, &prkey_obj.auth_id);
 +
@@ -1426,12 +1462,14 @@ diff -up opensc-0.19.0/src/libopensc/pkcs15-idprime.c.idprime opensc-0.19.0/src/
 +		} else {
 +			pubkey_info.modulus_length = cert_out->key->u.rsa.modulus.len * 8;
 +			prkey_info.modulus_length = cert_out->key->u.rsa.modulus.len * 8;
-+			r = sc_pkcs15emu_add_rsa_pubkey(p15card, &pubkey_obj, &pubkey_info);
 +			sc_log(card->ctx,  "adding rsa public key r=%d usage=%x",r, pubkey_info.usage);
++			r = sc_pkcs15emu_add_rsa_pubkey(p15card, &pubkey_obj, &pubkey_info);
 +			if (r < 0)
 +				goto fail;
-+			r = sc_pkcs15emu_add_rsa_prkey(p15card, &prkey_obj, &prkey_info);
 +			sc_log(card->ctx,  "adding rsa private key r=%d usage=%x",r, prkey_info.usage);
++			r = sc_pkcs15emu_add_rsa_prkey(p15card, &prkey_obj, &prkey_info);
++			if (r < 0)
++				goto fail;
 +		}
 +
 +		cert_out->key = NULL;
@@ -1448,46 +1486,82 @@ diff -up opensc-0.19.0/src/libopensc/pkcs15-idprime.c.idprime opensc-0.19.0/src/
 +}
 +
 +int sc_pkcs15emu_idprime_init_ex(sc_pkcs15_card_t *p15card,
-+		struct sc_aid *aid, sc_pkcs15emu_opt_t *opts)
++		struct sc_aid *aid)
 +{
 +	sc_card_t   *card = p15card->card;
 +	sc_context_t    *ctx = card->ctx;
 +
 +	LOG_FUNC_CALLED(ctx);
 +
-+	if (opts && opts->flags & SC_PKCS15EMU_FLAGS_NO_CHECK)
-+		return sc_pkcs15emu_idprime_init(p15card);
-+	else {
-+		if (idprime_detect_card(p15card))
-+			return SC_ERROR_WRONG_CARD;
-+		return sc_pkcs15emu_idprime_init(p15card);
-+	}
++	if (idprime_detect_card(p15card))
++		return SC_ERROR_WRONG_CARD;
++	return sc_pkcs15emu_idprime_init(p15card);
 +}
-diff -up opensc-0.19.0/src/libopensc/pkcs15-syn.c.idprime opensc-0.19.0/src/libopensc/pkcs15-syn.c
---- opensc-0.19.0/src/libopensc/pkcs15-syn.c.idprime	2019-11-14 09:42:03.565199065 +0100
-+++ opensc-0.19.0/src/libopensc/pkcs15-syn.c	2019-11-14 09:47:10.851251524 +0100
-@@ -45,6 +45,7 @@ struct sc_pkcs15_emulator_handler builti
- 	{ "postecert",	sc_pkcs15emu_postecert_init_ex  },
+diff --git a/src/libopensc/pkcs15-syn.c b/src/libopensc/pkcs15-syn.c
+index facb0a607c..279a001e9d 100644
+--- a/src/libopensc/pkcs15-syn.c
++++ b/src/libopensc/pkcs15-syn.c
+@@ -43,22 +43,23 @@ struct sc_pkcs15_emulator_handler builtin_emulators[] = {
+ 	{ "itacns",	sc_pkcs15emu_itacns_init_ex	},
  	{ "PIV-II",     sc_pkcs15emu_piv_init_ex	},
  	{ "cac",        sc_pkcs15emu_cac_init_ex	},
 +	{ "idprime",    sc_pkcs15emu_idprime_init_ex	},
  	{ "gemsafeGPK",	sc_pkcs15emu_gemsafeGPK_init_ex	},
  	{ "gemsafeV1",	sc_pkcs15emu_gemsafeV1_init_ex	},
  	{ "actalis",	sc_pkcs15emu_actalis_init_ex	},
-diff -up opensc-0.19.0/src/libopensc/pkcs15-syn.h.idprime opensc-0.19.0/src/libopensc/pkcs15-syn.h
---- opensc-0.19.0/src/libopensc/pkcs15-syn.h.idprime	2019-11-14 09:42:03.565199065 +0100
-+++ opensc-0.19.0/src/libopensc/pkcs15-syn.h	2019-11-14 09:47:34.499486456 +0100
-@@ -54,6 +54,7 @@ int sc_pkcs15emu_iasecc_init_ex(sc_pkcs1
- int sc_pkcs15emu_jpki_init_ex(sc_pkcs15_card_t *,	struct sc_aid *, sc_pkcs15emu_opt_t *);
- int sc_pkcs15emu_coolkey_init_ex(sc_pkcs15_card_t *p15card,	struct sc_aid *, sc_pkcs15emu_opt_t *opts);
- int sc_pkcs15emu_din_66291_init_ex(sc_pkcs15_card_t *p15card,	struct sc_aid *, sc_pkcs15emu_opt_t *opts);
-+int sc_pkcs15emu_idprime_init_ex(sc_pkcs15_card_t *p15card,	struct sc_aid *, sc_pkcs15emu_opt_t *opts);
+ 	{ "atrust-acos",sc_pkcs15emu_atrust_acos_init_ex},
+ 	{ "tccardos",	sc_pkcs15emu_tccardos_init_ex	},
+-	{ "entersafe",  sc_pkcs15emu_entersafe_init_ex  },
++	{ "entersafe",  sc_pkcs15emu_entersafe_init_ex	},
+ 	{ "pteid",	sc_pkcs15emu_pteid_init_ex	},
+ 	{ "oberthur",   sc_pkcs15emu_oberthur_init_ex	},
+ 	{ "sc-hsm",	sc_pkcs15emu_sc_hsm_init_ex	},
+-	{ "dnie",       sc_pkcs15emu_dnie_init_ex   },
+-	{ "gids",       sc_pkcs15emu_gids_init_ex   },
+-	{ "iasecc",	sc_pkcs15emu_iasecc_init_ex   },
+-	{ "jpki",	sc_pkcs15emu_jpki_init_ex },
++	{ "dnie",       sc_pkcs15emu_dnie_init_ex	},
++	{ "gids",       sc_pkcs15emu_gids_init_ex	},
++	{ "iasecc",	sc_pkcs15emu_iasecc_init_ex	},
++	{ "jpki",	sc_pkcs15emu_jpki_init_ex	},
+ 	{ "coolkey",    sc_pkcs15emu_coolkey_init_ex	},
+-	{ "din66291",    sc_pkcs15emu_din_66291_init_ex	},
+-	{ "esteid2018",    sc_pkcs15emu_esteid2018_init_ex	},
++	{ "din66291",   sc_pkcs15emu_din_66291_init_ex	},
++	{ "esteid2018", sc_pkcs15emu_esteid2018_init_ex	},
+ 
+ 	{ NULL, NULL }
+ };
+diff --git a/src/libopensc/pkcs15-syn.h b/src/libopensc/pkcs15-syn.h
+index 6811b3dab1..ccaf693ca4 100644
+--- a/src/libopensc/pkcs15-syn.h
++++ b/src/libopensc/pkcs15-syn.h
+@@ -53,6 +53,7 @@ int sc_pkcs15emu_iasecc_init_ex(sc_pkcs15_card_t *,	struct sc_aid *);
+ int sc_pkcs15emu_jpki_init_ex(sc_pkcs15_card_t *,	struct sc_aid *);
+ int sc_pkcs15emu_coolkey_init_ex(sc_pkcs15_card_t *p15card,	struct sc_aid *);
+ int sc_pkcs15emu_din_66291_init_ex(sc_pkcs15_card_t *p15card,	struct sc_aid *);
++int sc_pkcs15emu_idprime_init_ex(sc_pkcs15_card_t *p15card,	struct sc_aid *);
  
  struct sc_pkcs15_emulator_handler {
  	const char *name;
-diff -up opensc-0.19.0/src/libopensc/simpletlv.h.idprime opensc-0.19.0/src/libopensc/simpletlv.h
---- opensc-0.19.0/src/libopensc/simpletlv.h.idprime	2018-09-13 13:52:42.000000000 +0200
-+++ opensc-0.19.0/src/libopensc/simpletlv.h	2019-11-14 09:42:03.565199065 +0100
+diff --git a/src/libopensc/pkcs15.h b/src/libopensc/pkcs15.h
+index f2ccc42aed..df1435ce92 100644
+--- a/src/libopensc/pkcs15.h
++++ b/src/libopensc/pkcs15.h
+@@ -754,6 +754,9 @@ int sc_pkcs15_get_name_from_dn(struct sc_context *ctx,
+                               const u8 *dn, size_t dn_len,
+                               const struct sc_object_id *type,
+                               u8 **name, size_t *name_len);
++int sc_pkcs15_map_usage(unsigned int cert_usage, int algorithm,
++			unsigned int *pub_usage_ptr, unsigned int *pr_usage_ptr,
++			int allow_nonrepudiation);
+ int sc_pkcs15_get_extension(struct sc_context *ctx,
+                             struct sc_pkcs15_cert *cert,
+                             const struct sc_object_id *type,
+diff --git a/src/libopensc/simpletlv.h b/src/libopensc/simpletlv.h
+index a952779733..6bcd4f0856 100644
+--- a/src/libopensc/simpletlv.h
++++ b/src/libopensc/simpletlv.h
 @@ -29,7 +29,6 @@ extern "C" {
  #endif
  
@@ -1496,10 +1570,11 @@ diff -up opensc-0.19.0/src/libopensc/simpletlv.h.idprime opensc-0.19.0/src/libop
  
  /*
   * Create a tag/length file in Simple TLV based on the  val_len  content length
-diff -up opensc-0.19.0/src/pkcs11/framework-pkcs15.c.idprime opensc-0.19.0/src/pkcs11/framework-pkcs15.c
---- opensc-0.19.0/src/pkcs11/framework-pkcs15.c.idprime	2019-11-14 09:42:03.537198787 +0100
-+++ opensc-0.19.0/src/pkcs11/framework-pkcs15.c	2019-11-14 09:42:03.566199075 +0100
-@@ -3796,7 +3796,7 @@ pkcs15_prkey_sign(struct sc_pkcs11_sessi
+diff --git a/src/pkcs11/framework-pkcs15.c b/src/pkcs11/framework-pkcs15.c
+index 22081ffef1..e94eeeffec 100644
+--- a/src/pkcs11/framework-pkcs15.c
++++ b/src/pkcs11/framework-pkcs15.c
+@@ -3976,7 +3976,7 @@ pkcs15_prkey_sign(struct sc_pkcs11_session *session, void *obj,
  		/* Check the data length matches the selected hash */
  		rv = pkcs15_prkey_check_pss_param(pMechanism, (int)ulDataLen);
  		if (rv != CKR_OK) {
@@ -1508,7 +1583,7 @@ diff -up opensc-0.19.0/src/pkcs11/framework-pkcs15.c.idprime opensc-0.19.0/src/p
  			    "PSS parameters");
  			return rv;
  		}
-@@ -3931,6 +3931,39 @@ pkcs15_prkey_decrypt(struct sc_pkcs11_se
+@@ -4179,6 +4179,39 @@ pkcs15_prkey_decrypt(struct sc_pkcs11_session *session, void *obj,
  	case CKM_RSA_X_509:
  		flags |= SC_ALGORITHM_RSA_RAW;
  		break;
@@ -1548,7 +1623,7 @@ diff -up opensc-0.19.0/src/pkcs11/framework-pkcs15.c.idprime opensc-0.19.0/src/p
  	default:
  		return CKR_MECHANISM_INVALID;
  	}
-@@ -4100,6 +4133,7 @@ pkcs15_prkey_init_params(struct sc_pkcs1
+@@ -4352,6 +4385,7 @@ pkcs15_prkey_init_params(struct sc_pkcs11_session *session,
  	const unsigned int salt_lens[5] = { 160, 256, 384, 512, 224 };
  	const unsigned int hashes[5] = { CKM_SHA_1, CKM_SHA256,
  		CKM_SHA384, CKM_SHA512, CKM_SHA224 };
@@ -1556,7 +1631,7 @@ diff -up opensc-0.19.0/src/pkcs11/framework-pkcs15.c.idprime opensc-0.19.0/src/p
  
  	switch (pMechanism->mechanism) {
  	case CKM_RSA_PKCS_PSS:
-@@ -4155,6 +4189,18 @@ pkcs15_prkey_init_params(struct sc_pkcs1
+@@ -4407,6 +4441,26 @@ pkcs15_prkey_init_params(struct sc_pkcs11_session *session,
  
  		/* TODO support different salt lengths */
  		break;
@@ -1566,16 +1641,24 @@ diff -up opensc-0.19.0/src/pkcs11/framework-pkcs15.c.idprime opensc-0.19.0/src/p
 +			return CKR_MECHANISM_PARAM_INVALID;
 +
 +		oaep_params = (CK_RSA_PKCS_OAEP_PARAMS*)pMechanism->pParameter;
-+		if (oaep_params->mgf < CKG_MGF1_SHA1 || oaep_params->mgf > CKG_MGF1_SHA224)
++		switch (oaep_params->mgf) {
++		case CKG_MGF1_SHA1:
++		case CKG_MGF1_SHA224:
++		case CKG_MGF1_SHA256:
++		case CKG_MGF1_SHA384:
++		case CKG_MGF1_SHA512:
++			/* OK */
++			break;
++		default:
 +			return CKR_MECHANISM_PARAM_INVALID;
-+
++		}
 +		/* TODO support different salt lengths */
 +		/* TODO is there something more to check */
 +		break;
  	}
  	return CKR_OK;
  }
-@@ -5117,6 +5163,7 @@ register_mechanisms(struct sc_pkcs11_car
+@@ -5619,6 +5673,7 @@ register_mechanisms(struct sc_pkcs11_card *p11card)
  		rsa_flags |= SC_ALGORITHM_RSA_PAD_PKCS1;
  #ifdef ENABLE_OPENSSL
  		rsa_flags |= SC_ALGORITHM_RSA_PAD_PSS;
@@ -1583,7 +1666,7 @@ diff -up opensc-0.19.0/src/pkcs11/framework-pkcs15.c.idprime opensc-0.19.0/src/p
  #endif
  	}
  
-@@ -5197,6 +5244,7 @@ register_mechanisms(struct sc_pkcs11_car
+@@ -5699,6 +5754,7 @@ register_mechanisms(struct sc_pkcs11_card *p11card)
  	}
  
  	if (rsa_flags & SC_ALGORITHM_RSA_PAD_PSS) {
@@ -1591,7 +1674,7 @@ diff -up opensc-0.19.0/src/pkcs11/framework-pkcs15.c.idprime opensc-0.19.0/src/p
  		mech_info.flags &= ~(CKF_DECRYPT|CKF_ENCRYPT);
  		mt = sc_pkcs11_new_fw_mechanism(CKM_RSA_PKCS_PSS, &mech_info, CKK_RSA, NULL, NULL);
  		rc = sc_pkcs11_register_mechanism(p11card, mt);
-@@ -5233,6 +5281,18 @@ register_mechanisms(struct sc_pkcs11_car
+@@ -5735,6 +5791,18 @@ register_mechanisms(struct sc_pkcs11_card *p11card)
  			if (rc != CKR_OK)
  				return rc;
  		}
@@ -1610,11 +1693,12 @@ diff -up opensc-0.19.0/src/pkcs11/framework-pkcs15.c.idprime opensc-0.19.0/src/p
  	}
  
  	if (rsa_flags & SC_ALGORITHM_ONBOARD_KEY_GEN) {
-diff -up opensc-0.19.0/src/pkcs11/mechanism.c.idprime opensc-0.19.0/src/pkcs11/mechanism.c
---- opensc-0.19.0/src/pkcs11/mechanism.c.idprime	2019-11-14 09:42:03.525198668 +0100
-+++ opensc-0.19.0/src/pkcs11/mechanism.c	2019-11-14 09:42:03.566199075 +0100
-@@ -803,6 +803,15 @@ sc_pkcs11_decr_init(struct sc_pkcs11_ses
- 	memcpy(&operation->mechanism, pMechanism, sizeof(CK_MECHANISM));
+diff --git a/src/pkcs11/mechanism.c b/src/pkcs11/mechanism.c
+index 358cad40fd..983d8dcbdf 100644
+--- a/src/pkcs11/mechanism.c
++++ b/src/pkcs11/mechanism.c
+@@ -811,6 +811,15 @@ sc_pkcs11_decr_init(struct sc_pkcs11_session *session,
+ 	}
  	rv = mt->decrypt_init(operation, key);
  
 +	/* Validate the mechanism parameters */
@@ -1629,10 +1713,99 @@ diff -up opensc-0.19.0/src/pkcs11/mechanism.c.idprime opensc-0.19.0/src/pkcs11/m
  	if (rv != CKR_OK)
  		session_stop_operation(session, SC_PKCS11_OPERATION_DECRYPT);
  
-diff -up opensc-0.19.0/src/tools/opensc-tool.c.idprime opensc-0.19.0/src/tools/opensc-tool.c
---- opensc-0.19.0/src/tools/opensc-tool.c.idprime	2018-09-13 13:52:42.000000000 +0200
-+++ opensc-0.19.0/src/tools/opensc-tool.c	2019-11-14 09:42:03.566199075 +0100
-@@ -593,6 +593,7 @@ static int list_algorithms(void)
+diff --git a/src/tests/p11test/p11test_case_common.c b/src/tests/p11test/p11test_case_common.c
+index bd4b39af74..22e639cf49 100644
+--- a/src/tests/p11test/p11test_case_common.c
++++ b/src/tests/p11test/p11test_case_common.c
+@@ -422,7 +422,7 @@ int search_objects(test_certs_t *objects, token_info_t *info,
+ 	CK_OBJECT_HANDLE object_handle = CK_INVALID_HANDLE;
+ 	CK_OBJECT_HANDLE_PTR object_handles = NULL;
+ 	unsigned long i = 0, objects_length = 0;
+-	int j;
++	int j, ret = -1;
+ 
+ 	/* FindObjects first
+ 	 * https://wiki.oasis-open.org/pkcs11/CommonBugs
+@@ -439,16 +439,18 @@ int search_objects(test_certs_t *objects, token_info_t *info,
+ 			break;
+ 		if (rv != CKR_OK) {
+ 			fprintf(stderr, "C_FindObjects: rv = 0x%.8lX\n", rv);
+-			return -1;
++			goto out;
+ 		}
+ 		/* store handle */
+ 		if (i >= objects_length) {
++			CK_OBJECT_HANDLE_PTR new_object_handles = NULL;
+ 			objects_length += 4; // do not realloc after each row
+-			object_handles = realloc(object_handles, objects_length * sizeof(CK_OBJECT_HANDLE));
+-			if (object_handles == NULL) {
++			new_object_handles = realloc(object_handles, objects_length * sizeof(CK_OBJECT_HANDLE));
++			if (new_object_handles == NULL) {
+ 		 		fail_msg("Realloc failed. Need to store object handles.\n");
+-				return -1;
++				goto out;
+ 			}
++			object_handles = new_object_handles;
+ 		}
+ 		object_handles[i++] = object_handle;
+ 	}
+@@ -458,8 +460,7 @@ int search_objects(test_certs_t *objects, token_info_t *info,
+ 	if (rv != CKR_OK) {
+ 		fprintf(stderr, "C_FindObjectsFinal: rv = 0x%.8lX\n", rv);
+  		fail_msg("Could not find certificate.\n");
+-		free(object_handles);
+-		return -1;
++		goto out;
+ 	}
+ 
+ 	for (i = 0; i < objects_length; i++) {
+@@ -476,8 +477,7 @@ int search_objects(test_certs_t *objects, token_info_t *info,
+ 				continue;
+ 			} else if (rv != CKR_OK) {
+ 				fail_msg("C_GetAttributeValue: rv = 0x%.8lX\n", rv);
+-				free(object_handles);
+-				return -1;
++				goto out;
+ 			}
+ 
+ 			/* Allocate memory to hold the data we want */
+@@ -487,8 +487,7 @@ int search_objects(test_certs_t *objects, token_info_t *info,
+ 				template[j].pValue = malloc(template[j].ulValueLen);
+ 				if (template[j].pValue == NULL) {
+ 					fail_msg("malloc failed");
+-					free(object_handles);
+-					return -1;
++					goto out;
+ 				}
+ 			}
+ 			/* Call again to get actual attribute */
+@@ -496,8 +495,7 @@ int search_objects(test_certs_t *objects, token_info_t *info,
+ 				&(template[j]), 1);
+ 			if (rv != CKR_OK) {
+ 				fail_msg("C_GetAttributeValue: rv = 0x%.8lX\n", rv);
+-				free(object_handles);
+-				return -1;
++				goto out;
+ 			}
+ 		}
+ 
+@@ -506,8 +504,10 @@ int search_objects(test_certs_t *objects, token_info_t *info,
+ 		for (j = 0; j < template_size; j++)
+ 			free(template[j].pValue);
+ 	}
++	ret = 0;
++out:
+ 	free(object_handles);
+-	return 0;
++	return ret;
+ }
+ 
+ void search_for_all_objects(test_certs_t *objects, token_info_t *info)
+diff --git a/src/tools/opensc-tool.c b/src/tools/opensc-tool.c
+index f829332fd8..52b570d9bf 100644
+--- a/src/tools/opensc-tool.c
++++ b/src/tools/opensc-tool.c
+@@ -594,6 +594,7 @@ static int list_algorithms(void)
  		{ SC_ALGORITHM_RSA_PAD_PKCS1,      "pkcs1"     },
  		{ SC_ALGORITHM_RSA_PAD_ANSI,       "ansi"      },
  		{ SC_ALGORITHM_RSA_PAD_PSS,        "pss"       },
@@ -1640,10 +1813,11 @@ diff -up opensc-0.19.0/src/tools/opensc-tool.c.idprime opensc-0.19.0/src/tools/o
  		{ SC_ALGORITHM_RSA_PAD_ISO9796,    "iso9796"   },
  		{ SC_ALGORITHM_RSA_HASH_SHA1,      "sha1"      },
  		{ SC_ALGORITHM_RSA_HASH_MD5,       "MD5"       },
-diff -up opensc-0.19.0/src/tools/pkcs11-tool.c.idprime opensc-0.19.0/src/tools/pkcs11-tool.c
---- opensc-0.19.0/src/tools/pkcs11-tool.c.idprime	2019-11-14 09:42:03.550198916 +0100
-+++ opensc-0.19.0/src/tools/pkcs11-tool.c	2019-11-14 09:50:17.950110055 +0100
-@@ -2037,9 +2037,15 @@ static void decrypt_data(CK_SLOT_ID slot
+diff --git a/src/tools/pkcs11-tool.c b/src/tools/pkcs11-tool.c
+index 92c8d8a506..6a8e27ee69 100644
+--- a/src/tools/pkcs11-tool.c
++++ b/src/tools/pkcs11-tool.c
+@@ -2127,9 +2127,15 @@ static void decrypt_data(CK_SLOT_ID slot, CK_SESSION_HANDLE session,
  	case CKM_RSA_PKCS_OAEP:
  		oaep_params.hashAlg = opt_hash_alg;
  		switch (opt_hash_alg) {
@@ -1659,11 +1833,11 @@ diff -up opensc-0.19.0/src/tools/pkcs11-tool.c.idprime opensc-0.19.0/src/tools/p
  		case CKM_SHA256:
  			oaep_params.mgf = CKG_MGF1_SHA256;
  			break;
-@@ -2049,12 +2055,6 @@ static void decrypt_data(CK_SLOT_ID slot
+@@ -2139,12 +2145,6 @@ static void decrypt_data(CK_SLOT_ID slot, CK_SESSION_HANDLE session,
  		case CKM_SHA512:
  			oaep_params.mgf = CKG_MGF1_SHA512;
  			break;
--		default: 
+-		default:
 -			oaep_params.hashAlg = CKM_SHA_1;
 -			/* fall through */
 -		case CKM_SHA_1:
@@ -1671,4 +1845,4 @@ diff -up opensc-0.19.0/src/tools/pkcs11-tool.c.idprime opensc-0.19.0/src/tools/p
 -			break;
  		}
  		break;
- 	case CKM_RSA_PKCS:
+ 	case CKM_RSA_X_509:
