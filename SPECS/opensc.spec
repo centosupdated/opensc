@@ -3,7 +3,7 @@
 
 Name:           opensc
 Version:        0.20.0
-Release:        3%{?dist}
+Release:        4%{?dist}
 Summary:        Smart card library and applications
 
 Group:          System Environment/Libraries
@@ -26,6 +26,12 @@ Patch12:        opensc-0.20.0-CVE-2020-26571.patch
 Patch13:        opensc-0.20.0-CVE-2020-26572.patch
 # https://github.com/OpenSC/OpenSC/commit/8d4af9eb
 Patch14:        opensc-0.20.0-label-padding.patch
+# https://github.com/OpenSC/OpenSC/commit/f1bcadfb
+# https://github.com/OpenSC/OpenSC/pull/2166
+Patch15:        opensc-0.20.0-calloc0.patch
+# https://github.com/OpenSC/OpenSC/pull/2148
+# + configuration change by default
+Patch16:        opensc-0.20.0-file-cache.patch
 
 
 BuildRequires:  pcsc-lite-devel
@@ -63,6 +69,8 @@ every software/card that does so, too.
 %patch12 -p1 -b .CVE-2020-26571
 %patch13 -p1 -b .CVE-2020-26572
 %patch14 -p1 -b .padding
+%patch15 -p1 -b .calloc0
+%patch16 -p1 -b .file-cache
 
 cp -p src/pkcs15init/README ./README.pkcs15init
 cp -p src/scconf/README.scconf .
@@ -221,6 +229,10 @@ fi
 
 
 %changelog
+* Fri Nov 20 2020 Jakub Jelen <jjelen@redhat.com> - 0.20.0-4
+- Use file cache by default (#1892810)
+- Avoid calloc with 0 argument (#1895401)
+
 * Tue Oct 20 2020 Jakub Jelen <jjelen@redhat.com> - 0.20.0-3
 - Support PIN change for HID Alt tokens (#1830901)
 - Fix CVE-2020-26570, CVE-2020-26571 and CVE-2020-26572
