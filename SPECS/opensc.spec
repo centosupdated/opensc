@@ -1,6 +1,6 @@
 Name:           opensc
 Version:        0.19.0
-Release:        3%{?dist}
+Release:        4%{?dist}
 Summary:        Smart card library and applications
 
 Group:          System Environment/Libraries
@@ -19,6 +19,8 @@ Patch3:         opensc-0.19.0-coolkey-matching.patch
 Patch4:         opensc-0.19.0-cac1.patch
 # https://github.com/OpenSC/OpenSC/pull/1549
 Patch5:         opensc-0.19.0-dual.patch
+# https://github.com/OpenSC/OpenSC/pull/2129
+Patch6:         opensc-0.19.0-cac-pin-change.patch
 
 BuildRequires:  pcsc-lite-devel
 BuildRequires:  readline-devel
@@ -48,6 +50,7 @@ every software/card that does so, too.
 %patch3 -p1 -b .coolkey-match
 %patch4 -p1 -b .cac1
 %patch5 -p1 -b .dual
+%patch6 -p1 -b .cac-pin-change
 
 cp -p src/pkcs15init/README ./README.pkcs15init
 cp -p src/scconf/README.scconf .
@@ -186,6 +189,9 @@ rm -rf %{buildroot}%{_mandir}/man1/npa-tool.1*
 
 
 %changelog
+* Fri Nov 13 2020 Jakub Jelen <jjelen@redhat.com> - 0.19.0-4
+- Support PIN change for HID Alt tokens (#1893856)
+
 * Wed Mar 27 2019 Jakub Jelen <jjelen@redhat.com> - 0.19.0-3
 - Make OpenSC multilib also on s390 and ppc arches
 
