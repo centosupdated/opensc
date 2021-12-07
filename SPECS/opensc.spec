@@ -3,7 +3,7 @@
 
 Name:           opensc
 Version:        0.22.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Smart card library and applications
 
 License:        LGPLv2+
@@ -15,6 +15,10 @@ Patch1:         opensc-0.19.0-pinpad.patch
 Patch5:         %{name}-gcc11.patch
 # https://github.com/OpenSC/OpenSC/pull/2343
 Patch7:         %{name}-32b-arch.patch
+# File caching by default (#2000626)
+Patch8:         %{name}-%{version}-file-cache.patch
+# https://github.com/OpenSC/OpenSC/pull/2414 (#2007029)
+Patch9:         %{name}-%{version}-detect-empty.patch
 
 BuildRequires: make
 BuildRequires:  pcsc-lite-devel
@@ -54,6 +58,8 @@ every software/card that does so, too.
 %patch1 -p1 -b .pinpad
 %patch5 -p1 -b .gcc11
 %patch7 -p1 -b .32b
+%patch8 -p1 -b .file-cache
+%patch9 -p1 -b .detect-empty
 
 cp -p src/pkcs15init/README ./README.pkcs15init
 cp -p src/scconf/README.scconf .
@@ -203,6 +209,10 @@ rm %{buildroot}%{_mandir}/man1/opensc-notify.1*
 
 
 %changelog
+* Fri Oct 08 2021 Jakub Jelen <jjelen@redhat.com> - 0.22.0-2
+- Unbreak detection of unentrolled smart cards (#2007029)
+- Enable file caching by default except for pkcs15-init (#2000626)
+
 * Wed Aug 11 2021 Jakub Jelen <jjelen@redhat.com> - 0.22.0-1
 - New upstream release (#1970534)
 
